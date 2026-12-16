@@ -154,9 +154,9 @@ label.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;
   <button class="pri" id="signIn">Sign in with your Bloq.it account</button><p class="cap">Demo. No account is checked and nothing is sent.</p></div></section>
 <section class="screen" id="sWelcome"><div class="wrap">
   <div><h1>See smart shelves in <em>your own shop.</em></h1><p class="muted" style="margin-top:8px">One photo. One minute. A layout you can change by hand.</p></div>
-  <label class="drop" id="wPhoto" for="fPhoto" tabindex="0"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Add a photo of your shop</b><span class="small">Tap to take a photo or choose one. On a computer you can also drop a file here.</span></label>
+  <label class="drop" id="wPhoto" for="fPhoto" tabindex="0"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Add a photo or short video of your shop</b><span class="small">Tap to take a photo or choose one. On a computer you can also drop a file here.</span></label>
   <div class="row"><button id="wDemo" style="min-height:48px;flex:1">Try the demo room</button><button id="wResume" style="min-height:48px;display:none">Continue my last design</button></div>
-  <a class="btn" href="ar/index.html" style="min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none"><b>Try AR: place a shelf in your real room</b></a>
+  <button id="wAR" style="min-height:48px" onclick="location.href='ar/index.html'">Try AR on your phone (beta)</button>
   <span class="lab" style="margin-bottom:-12px">How it works</span>
   <div class="guide">
     <div class="card"><svg viewBox="0 0 200 120" aria-hidden="true"><rect x="70" y="14" width="60" height="92" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M78 80 L100 62 L122 80 L122 96 L78 96Z" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".5"/><circle cx="100" cy="98" r="0"/><rect class="aFlash" x="72" y="16" width="56" height="88" rx="6" fill="currentColor"/></svg><span class="num">Step 1</span><b>Take a photo</b><p class="small muted">Stand at the entrance. Get the floor and the back wall in the picture.</p></div>
@@ -178,7 +178,8 @@ label.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;
 
 <section class="screen" id="sReport"><div class="rep" id="rep"></div></section>
 </main>
-<input type="file" id="fPhoto" accept="image/*" class="vh"><input type="file" id="fView" accept="image/*" class="vh"><input type="file" id="fLogo" accept="image/*" class="vh">
+<div id="vid" role="dialog" aria-modal="true" aria-label="Pick a frame from the video" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(5,6,9,.86);padding:16px;overflow:auto"><div class="card" style="max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px"><b>Pick one steady frame</b><span class="small">Slide to a frame where the floor and walls are clear. Shelves are drawn on this frame.</span><video id="vidEl" muted playsinline preload="auto" style="width:100%;max-height:55vh;background:#000;border-radius:12px"></video><input type="range" id="vidSeek" min="0" max="1000" value="0" aria-label="Video position" style="width:100%"><div class="row"><button id="vidUse" style="min-height:48px;flex:1">Use this frame</button><button id="vidNo" style="min-height:48px">Cancel</button></div><p class="small" id="vidMsg" role="status"></p></div></div>
+<input type="file" id="fPhoto" accept="image/*,video/*" class="vh"><input type="file" id="fView" accept="image/*,video/*" class="vh"><input type="file" id="fLogo" accept="image/*" class="vh">
 
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/three.min.js"></script>
@@ -665,11 +666,24 @@ function readImg(file,max,cb){
   var viaReader=function(){var r=new FileReader();r.onerror=fail;r.onload=function(){var im=new Image();im.onerror=fail;im.onload=function(){done(im,im.naturalWidth||im.width,im.naturalHeight||im.height)};im.src=r.result};try{r.readAsDataURL(file)}catch(e){fail()}};
   if(window.createImageBitmap){createImageBitmap(file).then(function(b){done(b,b.width,b.height)},viaReader)}else viaReader();
 }
+function openMedia(f,cb){
+  if(!(f.type&&/^video\//.test(f.type))&&!/\.(mp4|mov|m4v|webm)$/i.test(f.name||"")){readImg(f,1600,cb);return}
+  var m=$("vid"),v=$("vidEl"),sk=$("vidSeek"),msg=$("vidMsg"),url=URL.createObjectURL(f);
+  var close=function(){m.style.display="none";v.pause();v.removeAttribute("src");v.load();URL.revokeObjectURL(url)};
+  msg.textContent="Opening the video\u2026";sk.value=0;m.style.display="block";
+  v.onerror=function(){msg.textContent="This browser cannot open that video. Use an MP4 (H.264) file, or add a photo."};
+  v.onloadedmetadata=function(){msg.textContent="";v.currentTime=Math.min(.1,(v.duration||1)/2)};
+  sk.oninput=function(){if(v.duration)v.currentTime=v.duration*sk.value/1000};
+  $("vidNo").onclick=close;
+  $("vidUse").onclick=function(){var w=v.videoWidth,h=v.videoHeight;if(!w||!h){msg.textContent="The video is not ready yet.";return}
+    try{var k=Math.min(1,1600/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);var u=c.toDataURL("image/jpeg",.85);if(u.length<100)throw 0;close();cb(u,c.width,c.height)}catch(e){msg.textContent="Could not take that frame. Try another."}};
+  v.src=url;v.load();
+}
 var dz=$("wPhoto");["dragenter","dragover"].forEach(function(t){dz.addEventListener(t,function(e){e.preventDefault();dz.classList.add("over")})});["dragleave","drop"].forEach(function(t){dz.addEventListener(t,function(e){e.preventDefault();dz.classList.remove("over")})});
-dz.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files[0];if(f&&/^image\//.test(f.type))readImg(f,1600,function(u,w,h){start(u,w,h)})});
+dz.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files[0];if(f&&/^(image|video)\//.test(f.type))openMedia(f,function(u,w,h){start(u,w,h)})});
 [dz,$("wLogo")].forEach(function(l){l.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$(l.getAttribute("for")).click()}})});
-$("fView").onchange=function(e){var f=e.target.files[0];e.target.value="";if(f)readImg(f,1600,function(u,w,h){stash();P.views.push({photo:u,iw:w,ih:h,pts:[[w*.3,h*.55],[w*.7,h*.55],[w*.95,h*.92],[w*.05,h*.92]]});switchView(P.views.length-1,function(){save();go("floor")})})};
-$("fPhoto").onchange=function(e){var f=e.target.files[0];e.target.value="";if(f)readImg(f,1600,function(u,w,h){start(u,w,h)})};
+$("fView").onchange=function(e){var f=e.target.files[0];e.target.value="";if(f)openMedia(f,function(u,w,h){stash();P.views.push({photo:u,iw:w,ih:h,pts:[[w*.3,h*.55],[w*.7,h*.55],[w*.95,h*.92],[w*.05,h*.92]]});switchView(P.views.length-1,function(){save();go("floor")})})};
+$("fPhoto").onchange=function(e){var f=e.target.files[0];e.target.value="";if(f)openMedia(f,function(u,w,h){start(u,w,h)})};
 
 $("fLogo").onchange=function(e){var f=e.target.files[0];e.target.value="";if(f)readImg(f,400,function(u){P=P||blank();P.logo=u;$("wLogoImg").src=u;$("wLogoImg").style.display="block";$("wLogo").textContent="Change logo"})};
 $("wDemo").onclick=function(){var d=demoRoom([2.2,1.55,6.6],[1.9,.9,0]),e=demoRoom([.7,1.7,6.3],[2.7,.8,.6]);start(d.url,d.w,d.h,d.pts,4,3.5);P.views.push({photo:e.url,iw:e.w,ih:e.h,pts:e.pts})};
