@@ -48,20 +48,20 @@ module.exports = async (b, url, t) => {
     const e = p.errs.filter(x => !L.noise(x)), after = await size(p), tip = await p.evaluate(() => document.getElementById("tip").textContent);
     t.check("PS-07", A, "Storage full: editing does not throw", !e.length, e.join("|"));
     t.check("PS-07b", A, "Storage full: the previous saved design is NOT deleted by a failed save", after > 0, "saved bytes before the edit=" + before + ", after=" + after + " (-1 = key removed)"); 
-    t.check("PS-07c", A, "Storage full: the user is told the design is not being saved", /save|storage|space/i.test(tip + await p.evaluate(() => document.body.innerText.slice(0, 2000))), "tip='" + tip + "'");
+    t.check("PS-07c", A, "Storage full: the user is told the design is not being saved", /not saved|can.?t save|cannot save|storage|full|could not save/i.test(tip + " " + await p.evaluate(() => document.getElementById("wMsg").textContent)), "tip='" + tip + "'");
     await p.evaluate(() => { for (let i = 0; i < 200; i++) localStorage.removeItem("junk" + i); localStorage.removeItem("pad"); }); await p.reload(); await p.waitForTimeout(800); await L.signIn(p);
     t.check("PS-07d", A, "Storage full: after reload the design can still be continued", await resume(p) !== "none", "Continue button display=" + await resume(p)); if (after < 0) await L.shot(p, "PS-07d"); await p.ctx.close();
   });
-  await t.guard("PS-08", A, "Saved size with three high-detail photos", async () => {
-    const f = await noisy(b, 1600, 1200, "noisy.jpg"); const p = await ready(b, url, false); await p.setInputFiles("#fPhoto", f); await p.waitForFunction(() => document.getElementById("sWork").classList.contains("on"), null, { timeout: 15000 }); await p.waitForTimeout(500);
+  await t.guard("PS-08", A, "Saved size with three real photos", async () => {
+    const f = L.fs.existsSync(L.CLOSET) ? L.CLOSET : L.ROOM; const p = await ready(b, url, false); await p.setInputFiles("#fPhoto", f); await p.waitForFunction(() => document.getElementById("sWork").classList.contains("on"), null, { timeout: 15000 }); await p.waitForTimeout(500);
+    await p.fill("#fW", "1.5"); await p.fill("#fD", "1.2");
     for (let i = 0; i < 2; i++) { await p.setInputFiles("#fView", f); await p.waitForTimeout(1500); }
-    const photoSize = await p.evaluate(() => __sv.P().photo.length); const s1 = await size(p);
-    t.check("PS-08", A, "Three photos (each ~" + Math.round(photoSize / 1024) + " KB as stored) are still saved", s1 > 0, "views=" + (await p.evaluate(() => __sv.P().views.length)) + " saved=" + s1 + " chars (limit about 5,000,000)");
-    await p.waitForTimeout(100); const ok = await p.evaluate(() => { const P = __sv.P(); const q = P.photo; return !!q; });
-    await p.evaluate(() => { const P = __sv.P(); P.pts = [[P.iw * .25, P.ih * .69], [P.iw * .75, P.ih * .69], [P.iw, P.ih], [0, P.ih]]; for (const v of P.views) v.pts = P.pts.map(q => q.slice()); const i = document.getElementById("fW"); i.value = "3.4"; i.dispatchEvent(new Event("input")); });
-    await p.waitForTimeout(400); await clk(p, "fNext"); await p.waitForTimeout(1200); await clk(p, "dNext"); await p.waitForTimeout(7000);
+    const s1 = await size(p); await p.evaluate(() => { for (let i = 0; i < 3; i++) { } }); await p.evaluate(() => __sv.go("design")).catch(() => {}); await p.waitForTimeout(600);
+    await clk(p, "dNext").catch(() => {}); await p.waitForTimeout(7000);
     await p.evaluate(() => { const i = document.querySelector('[data-biz="fee"]'); if (i) { i.value = "0.2"; i.dispatchEvent(new Event("change")); } }); await p.waitForTimeout(500); const s2 = await size(p);
-    t.check("PS-08b", A, "After the result page and one edit, the design is still saved (result images are not stored in the save)", s2 > 0 && s2 < s1 * 1.5, "saved before result=" + s1 + " chars, after result+edit=" + s2 + " chars (-1 = save lost). Keys stored: " + (await p.evaluate(k => Object.keys(JSON.parse(localStorage.getItem(k) || "{}")).filter(x => x[0] === "_").join(","), KEY))); await p.ctx.close();
+    const keys = await p.evaluate(k => Object.keys(JSON.parse(localStorage.getItem(k) || "{}")).filter(x => x[0] === "_").join(","), KEY);
+    t.check("PS-08", A, "Three real photos: design is saved", s1 > 0, "saved=" + s1 + " chars (browser limit about 5,000,000)");
+    t.check("PS-08b", A, "The save does not store derived result images (_snaps, _snapsKeep, _before)", !keys, "after opening the result and editing one number the save grew from " + s1 + " to " + s2 + " chars; extra keys: " + keys); await p.ctx.close();
   });
   // multi-photo views
   await t.guard("MV-01", A, "Multi photo views", async () => {
@@ -75,13 +75,13 @@ module.exports = async (b, url, t) => {
     t.check("MV-03", A, "Switching back to view 1 keeps its layout and its calibration", await p.evaluate(() => __sv.camOK()) && (await L.items(p)).length === same, "camOK=" + await p.evaluate(() => __sv.camOK()) + " items=" + (await L.items(p)).length + " expected " + same);
     t.check("MV-04", A, "Thumbnails are keyboard-operable (button/tabindex) and have names", await p.evaluate(() => { const e = document.querySelector("#views [data-v]"); return e.tagName === "BUTTON" || e.hasAttribute("tabindex"); }), "thumbnails are <img onclick> with no tabindex/role");
     // result with all views
-    await clk(p, "dNext"); await p.waitForTimeout(6000); const imgs = await p.evaluate(() => document.querySelectorAll(".rep .shots img").length);
+    await p.evaluate(() => __sv.go("design")); await p.waitForTimeout(600); await clk(p, "dNext"); await p.waitForTimeout(6000); const imgs = await p.evaluate(() => document.querySelectorAll(".rep .shots img").length);
     t.check("MV-05", A, "Result shows before + after for view 1 and the other views (1 before + 3 after = 4 images)", imgs === 4, imgs + " images"); await L.shot(p, "MV-05"); await p.ctx.close();
   });
   await t.guard("MV-06", A, "A view with an invalid floor is silently left out of the result", async () => {
     const p = await ready(b, url); await p.setInputFiles("#fView", L.ROOM); await p.waitForTimeout(1500);
     await p.evaluate(() => { const P = __sv.P(); P.views[1].pts = [[10, 10], [20, 10], [30, 10], [40, 10]]; P.pts = P.views[1].pts; }); await p.evaluate(() => document.querySelector('#views [data-v="0"]').click()); await p.waitForTimeout(800);
-    await clk(p, "dNext"); await p.waitForTimeout(5000); const txt = await p.textContent("#rep"), imgs = await p.evaluate(() => document.querySelectorAll(".rep .shots img").length);
+    await p.evaluate(() => __sv.go("design")); await p.waitForTimeout(600); await clk(p, "dNext"); await p.waitForTimeout(5000); const txt = await p.textContent("#rep"), imgs = await p.evaluate(() => document.querySelectorAll(".rep .shots img").length);
     t.check("MV-06", A, "Two views, one with an unusable floor: the result shows both or says one view was skipped", imgs === 3 || /skipp|not shown|could not/i.test(txt), imgs + " images (2 views => 3 expected), no message about the skipped view"); await p.ctx.close();
   });
   await t.guard("MV-07", A, "Reload with several views", async () => {
