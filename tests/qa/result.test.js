@@ -31,7 +31,7 @@ module.exports = async (b, url, t) => {
         const total = scr.rows.find(x => /Total/.test(x[0]))[1].replace(/[^\d,]/g, ""), cap = scr.tl[0];
         t.check("RS-03c", A, "PDF page 1 shows the same capacity, throughput as the screen; page 2 the same total", txt.includes(cap) && txt.includes(scr.tl[1]) && txt.replace(/\s/g, "").includes("EUR" + total), "cap=" + cap + " thr=" + scr.tl[1] + " total=" + total);
         const sc = scr.rows.filter(x => /^Side cover/.test(x[0])).reduce((a, x) => a + num(x[1]), 0), fc = scr.rows.filter(x => /^Front cover/.test(x[0])).reduce((a, x) => a + num(x[1]), 0);
-        const pdfSc = +((txt.match(/Side cover[^\n]*?(\d+)\s*\n/) || [])[1] || -1), pdfFc = +((txt.match(/Front cover[^\n]*?(\d+)\s*\n/) || [])[1] || -1);
+        const pdfSc = +((txt.match(/Side cover\s+row ends, 7 mm\s+(\d+)/) || [])[1] || -1), pdfFc = +((txt.match(/Front cover\s+joints, 68 mm\s+(\d+)/) || [])[1] || -1);
         t.check("RS-03d", A, "Cover quantities in the PDF equal the on-screen quote (side + front covers)", pdfSc === sc && pdfFc === fc, "screen side=" + sc + " front=" + fc + " | pdf side=" + pdfSc + " front=" + pdfFc);
         if (!(pdfSc === sc && pdfFc === fc)) L.fs.writeFileSync(L.TMP + "/qa1.txt", txt);
       }

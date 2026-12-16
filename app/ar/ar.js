@@ -159,10 +159,10 @@
   function bloqIt() { S.anim = { t: 0, kind: "lit" }; pulse.visible = true; mode("lit", 3); $("main").disabled = true; }
   function quote() {
     var slots = S.n * LEVELS * MOD.cols, bundles = Math.ceil(S.n / 10);
-    $("qv").innerHTML = "<dt>Shelf modules</dt><dd>" + S.n + " × 600 × 1800 mm</dd><dt>Slots</dt><dd>" + slots + "</dd><dt>Indicative price</dt><dd>EUR " + (bundles * 125) + " (to confirm)</dd>";
+    $("qv").innerHTML = "<dt>Shelf modules</dt><dd>" + S.n + " × 600 × 1800 mm</dd><dt>Slots</dt><dd>" + slots + "</dd><dt>Price</dt><dd>Bloq.it will confirm</dd>";
     $("quote").classList.remove("hide");
   }
-  function summary() { var slots = S.n * LEVELS * MOD.cols; return "Bloq.X Shop: " + S.n + " module(s) 600 x 1800 mm, " + slots + " slots. Indicative price EUR " + Math.ceil(S.n / 10) * 125 + " (price rule to confirm)."; }
+  function summary() { var slots = S.n * LEVELS * MOD.cols; return "Bloq.X Shop: " + S.n + " module(s) 600 x 1800 mm, " + slots + " slots. Price: Bloq.it will confirm."; }
   $("main").onclick = function () { ({ aim: placeHere, placed: fill, filled: bloqIt, lit: quote })[S.mode](); };
   $("rotL").onclick = function () { yawG.rotation.y += Math.PI / 12; }; $("rotR").onclick = function () { yawG.rotation.y -= Math.PI / 12; };
   $("more").onclick = function () { if (S.n < MAX_N) { S.n++; build(); S.mode = S.mode === "aim" ? "aim" : "placed"; if (S.mode === "placed") S.step = 1; ui(); } };

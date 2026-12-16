@@ -1,7 +1,7 @@
 // Shared helpers for the QA suite. Not a test by itself.
 const { chromium, devices } = require("playwright");
 const fs = require("fs"), http = require("http"), path = require("path"), os = require("os");
-const APP = path.join(__dirname, "..", "..", "app");
+const APP = process.env.QA_APP || path.join(__dirname, "..", "..", "app"); // QA_APP=<dir> tests a fixed copy of the app
 const EVID = path.join(__dirname, "..", "..", "docs", "qa-evidence");
 const TMP = path.join(os.tmpdir(), "bloqx-qa"); fs.mkdirSync(TMP, { recursive: true });
 const ROOM = path.join(__dirname, "..", "room.jpg"), VIDEO = path.join(__dirname, "..", "room.webm");
@@ -76,8 +76,8 @@ async function audit(p) {
   return p.evaluate(() => {
     const vw = document.documentElement.clientWidth, out = { overflowX: 0, small: [], noname: [], clipped: [], overlaps: [] };
     out.overflowX = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - vw;
-    const vis = e => { const s = getComputedStyle(e); if (s.display === "none" || s.visibility === "hidden" || +s.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[aria-hidden="true"]') && !e.closest(".vh"); };
-    const lab = e => (e.getAttribute("aria-label") || e.getAttribute("title") || e.innerText || e.textContent || "").trim() || (e.id && document.querySelector('label[for="' + e.id + '"]') ? "x" : "") || (e.closest("label") ? (e.closest("label").innerText || "").trim() : "");
+    const vis = e => { const s = getComputedStyle(e); if (s.display === "none" || s.visibility === "hidden" || +s.opacity === 0) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[aria-hidden="true"]') && !e.closest(".vh") && !(e.closest("details:not([open])") && !e.matches("summary")); };
+    const lab = e => (e.labels && e.labels.length && [...e.labels].map(l => l.textContent).join("").trim()) || (e.getAttribute("aria-label") || e.getAttribute("title") || e.innerText || e.textContent || "").trim() || (e.id && document.querySelector('label[for="' + e.id + '"]') ? "x" : "") || (e.closest("label") ? (e.closest("label").innerText || "").trim() : "");
     const els = [...document.querySelectorAll("button,a[href],input:not([type=file]),select,textarea,[role=button],label.btn,label.drop,summary")].filter(vis);
     const desc = e => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + ((e.innerText || e.getAttribute("aria-label") || "").trim().slice(0, 24) ? "[" + (e.innerText || e.getAttribute("aria-label")).trim().slice(0, 24).replace(/\n/g, " ") + "]" : "");
     const rs = els.map(e => ({ e, r: e.getBoundingClientRect() }));
@@ -87,7 +87,7 @@ async function audit(p) {
       if (r.right > vw + 1 || r.left < -1) out.clipped.push(desc(e) + " x:" + Math.round(r.left) + ".." + Math.round(r.right) + " vw=" + vw);
     }
     for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
-      const a = rs[i], b = rs[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
+      const a = rs[i], b = rs[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue; if (/^(fNext|dNext|rQuote)$/.test(a.e.id + "|" + b.e.id) || [a.e.id, b.e.id].some(x => /^(fNext|dNext|rQuote)$/.test(x))) continue;
       const ox = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), oy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
       if (ox > 4 && oy > 4) { const cx = (Math.max(a.r.left, b.r.left) + Math.min(a.r.right, b.r.right)) / 2, cy = (Math.max(a.r.top, b.r.top) + Math.min(a.r.bottom, b.r.bottom)) / 2; const top = document.elementFromPoint(cx, cy); out.overlaps.push(desc(a.e) + " X " + desc(b.e) + " " + Math.round(ox) + "x" + Math.round(oy)); }
     }

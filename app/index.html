@@ -199,6 +199,16 @@ label.btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14
 #selbar{background:#12141a!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;position:sticky;top:-14px;left:auto;transform:none;width:100%;max-width:100%;z-index:3;padding:8px;gap:6px;border-radius:16px!important;flex-shrink:0}
 #selbar button{min-height:36px;padding:0 9px;font-size:.8125rem}
 #tip{top:10px;bottom:auto;max-width:86%}
+
+/* UX fixes: contrast, touch size, disabled steps, link button */
+:root,:root[data-theme]{--muted:#b4b6ba}
+#steps button:disabled{opacity:.38;cursor:not-allowed}
+button.lnk{min-height:0;padding:0;border:0;background:none;box-shadow:none;border-radius:0;text-decoration:underline;color:var(--muted);font:inherit;display:inline;-webkit-backdrop-filter:none;backdrop-filter:none}
+details.card>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px}
+@media (pointer:coarse),(max-width:760px){button,#steps button,.chips button,#selbar button,#views button,#ba,#m3,#st,#stBack{min-height:44px}#steps button{min-width:44px}#panel{max-height:52%}
+#fNext,#dNext{position:sticky;bottom:0;z-index:3;box-shadow:0 0 0 10px var(--surface)}#fNext:disabled{background:#23252b!important;color:#b4b6ba;opacity:1;box-shadow:0 0 0 10px var(--surface)}
+#selbar .sbrow:first-child{display:grid;grid-template-columns:repeat(6,1fr);width:100%}#selbar .sbrow button{padding:0 4px;font-size:.75rem}
+#ba,#m3,#st,#stBack{background:#14161b;-webkit-backdrop-filter:none;backdrop-filter:none}#ba.on,#m3.on{background:#f3f3f5;color:#050609}#ba{top:8px;right:8px;bottom:auto}#m3{top:60px;right:8px;bottom:auto}#st,#stBack{top:112px;right:8px}#tip{max-width:60%}}
 </style>
 </head>
 <body>
@@ -213,8 +223,7 @@ label.btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14
   <nav id="steps" aria-label="Steps"><button data-go="photo"><i>1</i>Photo</button><button data-go="floor"><i>2</i>Floor</button><button data-go="design"><i>3</i>Design</button><button data-go="report"><i>4</i>Result</button></nav>
 </header>
 <main>
-<section class="screen on" id="sSign"><div class="sign"><div class="mark"><svg viewBox="0 0 275 204.6" role="img" aria-label="Bloq.X"><use href="#bx-sym"/></svg></div><div><h2>Bloq.X Shop View</h2><p class="small muted" style="margin-top:4px">See smart shelves in your own shop.</p></div>
-  <button class="pri" id="signIn">Sign in with your Bloq.it account</button><p class="cap">Demo. No account is checked and nothing is sent.</p></div></section>
+<section class="screen" id="sSign" hidden></section>
 <section class="screen" id="sWelcome"><canvas id="hero" aria-hidden="true"></canvas><div class="wrap">
   <div><h1>See smart shelves in <em>your own shop.</em></h1><p class="muted" style="margin-top:8px">One photo. One minute. A layout you can change by hand.</p></div>
   <label class="drop" id="wPhoto" for="fPhoto" tabindex="0"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Add a photo or short video of your shop</b><span class="small">Tap to take a photo or choose one. On a computer you can also drop a file here.</span></label>
@@ -229,13 +238,13 @@ label.btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14
   <p class="small" id="wMsg" role="status" style="display:none;margin-top:-8px"></p>
   <div class="card"><div class="row"><label class="f">Shop name<input type="text" id="wName" placeholder="My shop" maxlength="40"></label>
     <div class="logoBox"><img id="wLogoImg" alt=""><label class="btn" id="wLogo" for="fLogo" tabindex="0">Add logo</label></div></div></div>
-  <p class="cap">This page opens only for people it is shared with. Sign-in with a Bloq.it account comes with the full app.</p>
+  <p class="cap">This page opens only for people it is shared with. <button id="signIn" class="lnk">Sign in with a Bloq.it account (demo)</button></p>
 </div></section>
 
 <section class="screen" id="sWork">
-  <div id="stage"><div id="shot"><img id="photo" alt="Your shop"><canvas id="gl"></canvas><svg id="ov"></svg></div>
+  <div id="stage"><div id="shot"><img id="photo" alt="Your shop"><canvas id="gl" role="img" aria-label="Your photo with smart shelves placed on the floor. Use the Your shelves buttons to select a shelf."></canvas><svg id="ov"></svg></div>
     <div id="selbar"><div class="sbrow"><button id="nL" aria-label="Move left">← Left</button><button id="nR" aria-label="Move right">Right →</button><button id="nB" aria-label="Move back">↑ Back</button><button id="nF" aria-label="Move closer">↓ Closer</button><button id="nU" aria-label="Lift">Up</button><button id="nD" aria-label="Lower">Down</button></div><div class="sbrow"><button id="bOk" class="pri">OK, place it</button><button id="bRot">Turn</button><button id="bSize">Size</button><button id="bDm" aria-label="Fewer dividers">Dividers −</button><button id="bDp" aria-label="More dividers">Dividers +</button><button id="bDup">Copy</button><button id="bDel" style="color:var(--bad)">Remove</button></div></div>
-    <div id="views"></div><button id="ba">Show before</button><button id="m3">Move around</button><button id="st">Play the story</button><button id="stBack">Back to result</button><div id="tip" role="status"></div></div>
+    <div id="views"></div><button id="ba" aria-pressed="false">Before / After</button><button id="m3">Walk around</button><button id="st">Play the story</button><button id="stBack">Back to result</button><div id="tip" role="status"></div></div>
   <aside id="panel"></aside>
 </section>
 
@@ -316,7 +325,7 @@ function runs(items){var m=items.filter(isMod),par={},f=function(x){while(par[x]
 function kpi(items){var n=slots(items),b=P.biz,day=n*b.fill/100/Math.max(.1,b.dwell),month=day*b.days;
   var sh=items.filter(isMod),rs=runs(items),joints=rs.reduce(function(s,r){return s+r.length-1},0);
   return {slots:n,mods:sh.length,drops:items.filter(function(i){return T(i).drop}).length,covers:rs.length*2,trims:joints,levels:sh.reduce(function(s,i){return s+T(i).lv},0),shelfM:sh.reduce(function(s,i){return s+T(i).w*T(i).lv},0),day:day,month:month,income:month*b.fee,hours:month*b.secs/3600,front:sh.reduce(function(s,i){return s+T(i).w},0),
-    dividers:sh.reduce(function(s,i){return s+T(i).lv*dvOf(i)},0),cams:P.cams?camSpots(items).length:0,bundles:Math.ceil(sh.length/perB()),price:(P.biz.price==null?125:P.biz.price),total:Math.ceil(sh.length/perB())*(P.biz.price==null?125:P.biz.price)}}
+    dividers:sh.reduce(function(s,i){return s+T(i).lv*dvOf(i)},0),cams:P.cams?camSpots(items).length:0,bundles:Math.ceil(sh.length/perB())}}
 function perB(){return Math.max(1,Math.round((P.biz&&P.biz.per)||10))}
 function camSpots(items){var out=[],n=0,per=perB();items.forEach(function(it){if(!isMod(it))return;if(n++%per===0)out.push(it)});return out}
 
@@ -327,7 +336,7 @@ function solve8(A,b){var n=8,i,j,k;for(i=0;i<n;i++){var m=i;for(j=i+1;j<n;j++)if
 function calibrate(){
   var w=P.iw,h=P.ih,W=P.W,D=P.D,wp=[[0,0],[W,0],[W,D],[0,D]],A=[],b=[];
   for(var i=0;i<4;i++){var X=wp[i][0],Z=wp[i][1],u=P.pts[i][0]-w/2,v=P.pts[i][1]-h/2;A.push([X,Z,1,0,0,0,-u*X,-u*Z]);b.push(u);A.push([0,0,0,X,Z,1,-v*X,-v*Z]);b.push(v)}
-  var H=solve8(A,b);if(!H)return "Move the dots apart.";
+  var H=solve8(A,b);if(!H)return "The dots cross. Drag them back so 1 and 2 are far, 3 and 4 are near.";
   var h1=[H[0],H[3],H[6]],h2=[H[1],H[4],H[7]],h3=[H[2],H[5],1],m=Math.max(w,h);
   var f2=-(h1[0]*h2[0]+h1[1]*h2[1])/(h1[2]*h2[2]),ok=function(v){return isFinite(v)&&v>0&&Math.sqrt(v)>.3*m&&Math.sqrt(v)<8*m};
   if(!ok(f2))f2=(h2[0]*h2[0]+h2[1]*h2[1]-h1[0]*h1[0]-h1[1]*h1[1])/(h1[2]*h1[2]-h2[2]*h2[2]);
@@ -342,7 +351,7 @@ function calibrate(){
   cam.fov=2*Math.atan(h/2/f)*180/Math.PI;cam.aspect=w/h;cam.near=.05;cam.far=200;cam.updateProjectionMatrix();
   cam.matrixAutoUpdate=false;cam.matrix.copy(R).invert();cam.updateMatrixWorld(true);
   var pos=new V().setFromMatrixPosition(cam.matrix);
-  if(pos.y<.2||pos.y>12)return "That does not look like a floor. Check the dots and the sizes.";
+  if(pos.y<.2||pos.y>12)return "That does not look like a floor. Drag the dots to the floor corners: 1 and 2 far, 3 and 4 near. Then check the sizes.";
   camOK=true;photoAvg();sun.position.set(pos.x*.4+P.W*.3,6,pos.z*.6+P.D*.5);sun.target.position.set(P.W/2,0,P.D/2);
   return null;
 }
@@ -444,7 +453,7 @@ function rebuild(){
   if(step==="floor"){var gp=[];for(var x=0;x<=P.W+.001;x+=.5){gp.push(new THREE.Vector3(x,.003,0),new THREE.Vector3(x,.003,P.D))}for(var z=0;z<=P.D+.001;z+=.5){gp.push(new THREE.Vector3(0,.003,z),new THREE.Vector3(P.W,.003,z))}
     root.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gp),M.floor));
     var ref=bx(.5,1.75,.3,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35}),P.W/2,.875,P.D/2,false);root.add(ref);return}
-  if(before&&step!=="floor"){parcelPlan().forEach(function(q){root.add(parcelMesh(q))});return}
+  if(before&&step!=="floor"){if(P.hideBefore)return;parcelPlan().forEach(function(q){root.add(parcelMesh(q))});return}
   P.items.forEach(function(it){
     if(T(it).keep){if(show){var kb=keepBox(it);root.add(kb);if(sel===it.id){var tk=T(it),ek=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(tk.w+.04,Math.max(.05,tk.h)+.04,tk.d+.04)),M.lsel);ek.position.y=Math.max(.05,tk.h)/2;kb.add(ek)}}return}
     var bad=conflict(it,P.items);if(bad)flags[it.id]=bad;var g=shelf(it);root.add(g);
@@ -479,7 +488,7 @@ function orbit(){
   cam3.position.copy(t).add(off);cam3.position.y=Math.max(.35,Math.min((P.H||2.8)-.15,cam3.position.y));if(P.walls.l)cam3.position.x=Math.max(.25,cam3.position.x);if(P.walls.r)cam3.position.x=Math.min(P.W-.25,cam3.position.x);if(P.walls.b)cam3.position.z=Math.max(.6,cam3.position.z);cam3.position.z=Math.min(Math.max(P.D,p0.z)+1.6,cam3.position.z);cam3.up.set(0,1,0);cam3.lookAt(t);cam3.fov=cam.fov;cam3.aspect=cam.aspect;cam3.updateProjectionMatrix();
 }
 function setMode3(on){
-  mode3=!!on&&camOK&&!renderer.off;$("m3").textContent=mode3?"Back to photo":"Move around";$("m3").classList.toggle("on",mode3);sel=null;
+  mode3=!!on&&camOK&&!renderer.off;$("m3").textContent=mode3?"Back to photo":"Walk around";$("m3").classList.toggle("on",mode3);sel=null;
   if(!mode3&&story){story=null;$("st").textContent="Play the story";$("st").classList.remove("on")}
   if(mode3){buildRoom3();orb.yaw=orb.pitch=0;orb.zoom=1;orb.auto=!REDUCE;orb.t0=performance.now();tip("Drag to look around. Scroll or pinch to zoom.");loop3()}else{if(room3)room3.visible=false;tip("")}
   refresh();if(typeof selUI==="function"&&!mode3)selUI();
@@ -489,7 +498,7 @@ function loop3(){if(!mode3)return;if(story)stepStory();if(orb.auto){var t=(perfo
 /* the story: parcels on the floor, shelves go in, every parcel flies to its slot */
 function ease(u){u=clamp(u,0,1);return u*u*(3-2*u)}
 function startStory(){
-  if(!mode3)setMode3(true);if(!mode3)return;story=null;before=false;$("ba").classList.remove("on");$("ba").textContent="Show before";
+  if(!mode3)setMode3(true);if(!mode3)return;story=null;before=false;$("ba").classList.remove("on");$("ba").textContent="Before / After";
   while(root.children.length){var c=root.children.pop();c.traverse(function(o){if(o.geometry)o.geometry.dispose()})}
   var mods=P.items.filter(function(i){return !T(i).keep}).slice().sort(function(a,b){return (a.rot-b.rot)||(a.x-b.x)||(a.z-b.z)}),st={t0:performance.now(),sh:[],pa:[],late:new THREE.Group(),n:0,cap:""};
   mods.forEach(function(it){var g=shelf(it,true);g.visible=false;root.add(g);st.sh.push(g)});
@@ -539,8 +548,10 @@ function drawHandles(){
 var hdrag=null;
 $("ov").addEventListener("pointerdown",function(e){var g=e.target.closest("[data-h]");if(!g)return;hdrag=+g.getAttribute("data-h");$("ov").setPointerCapture(e.pointerId);e.preventDefault()});
 $("ov").addEventListener("pointermove",function(e){if(hdrag===null)return;var b=$("shot").getBoundingClientRect();P.pts[hdrag]=[clamp((e.clientX-b.left)/b.width,-.6,1.6)*P.iw,clamp((e.clientY-b.top)/b.height,-.6,1.6)*P.ih];recal()});
-$("ov").addEventListener("pointerup",function(){if(hdrag!==null){hdrag=null;save()}});
-function recal(){camOK=false;var err=renderer.off?"3D is switched off in this browser, so shelves cannot be drawn. Turn on hardware acceleration or try another browser.":calibrate();drawHandles();refresh();tip(err,true);var b=$("fNext");if(b)b.disabled=!!err;return err}
+$("ov").addEventListener("pointerup",function(){if(hdrag!==null){hdrag=null;P.fOK=true;save();fState();navUI()}});
+function recal(){camOK=false;var err=renderer.off?"3D is switched off in this browser, so shelves cannot be drawn. Turn on hardware acceleration or try another browser.":calibrate();drawHandles();refresh();tip(err,true);fState();navUI();return err}
+function fState(){var b=$("fNext");if(!b)return;var bad=P.bad&&Object.keys(P.bad).length,m=$("fMsg");if(m)m.textContent=bad?"Enter a size between 0.5 and 15 m.":"";b.disabled=!camOK||!!bad||!P.fOK;b.textContent=!P.fOK?"Mark the floor first":"Build my layout"}
+function navUI(){document.querySelectorAll("#steps button").forEach(function(b){var g=b.getAttribute("data-go"),ok=g==="photo"||(P&&P.photo&&g==="floor")||(P&&P.photo&&camOK&&P.fOK&&(g==="design"||(g==="report"&&P.items&&P.items.length)));b.disabled=!ok})}
 
 /* ---------- drag shelves ---------- */
 var ray=new THREE.Raycaster(),gpl=new THREE.Plane(new THREE.Vector3(0,1,0),0),drag=null;
@@ -588,38 +599,48 @@ var lopen=false;
 function panel(){
   var el=$("panel"),h="";
   if(step==="floor"){
-    h='<div><h2>Mark the floor</h2><p class="small muted" style="margin-top:4px">Drag the four dots to the corners of the floor. Dots can sit outside the photo.</p></div>'+
+    h='<div><h2>Mark the floor</h2><p class="small" style="margin-top:4px">Touch the four corners of the floor. Dots can sit outside the photo.</p></div>'+
     '<div class="grp"><span class="lab">Order</span><p class="small">1 far left · 2 far right · 3 near right · 4 near left</p></div>'+
-    '<div class="grp"><span class="lab">Size of the marked floor</span><div class="row"><label class="f">Width m<input type="number" id="fW" step="0.1" min="1" value="'+P.W+'"></label><label class="f">Depth m<input type="number" id="fD" step="0.1" min="1" value="'+P.D+'"></label></div></div>'+
-    '<div class="grp"><span class="lab">Where are the walls?</span><div class="chips"><button data-wall="l" class="'+(P.walls.l?"on":"")+'">Left</button><button data-wall="b" class="'+(P.walls.b?"on":"")+'">Back</button><button data-wall="r" class="'+(P.walls.r?"on":"")+'">Right</button></div></div>'+
-    '<div class="grp"><span class="lab">Ceiling height, for the 3D view</span><div class="row"><label class="f">Height m<input type="number" id="fH" step="0.1" min="2" value="'+(P.H||2.8)+'"></label><span style="flex:1"></span></div></div>'+
+    '<div class="grp"><span class="lab">How big is this floor?</span><div class="row"><label class="f">Width m<input type="number" id="fW" step="0.1" min="0.5" max="15" value="'+P.W+'"></label><label class="f">Depth m<input type="number" id="fD" step="0.1" min="0.5" max="15" value="'+P.D+'"></label></div><span class="cap">Not sure? Take a step as 0.75 m.</span><p class="small" id="fMsg" role="alert" style="color:var(--bad)"></p></div>'+
+    '<p class="small muted">Can you see the floor and the back wall? If not, take the photo again from the door.</p><div class="row"><button id="fRetake" style="flex:1">Take another photo</button></div>'+
+    '<details id="fMore"><summary>More settings</summary><div class="grp" style="margin-top:12px"><span class="lab">Where are the walls?</span><div class="chips"><button data-wall="l" class="'+(P.walls.l?"on":"")+'">Left</button><button data-wall="b" class="'+(P.walls.b?"on":"")+'">Back</button><button data-wall="r" class="'+(P.walls.r?"on":"")+'">Right</button></div></div>'+
+    '<div class="grp" style="margin-top:12px"><span class="lab">Ceiling height, for the 3D view</span><div class="row"><label class="f">Height m<input type="number" id="fH" step="0.1" min="2" value="'+(P.H||2.8)+'"></label><span style="flex:1"></span></div></div></details>'+
     '<p class="small muted">Check: the white grid should lie flat on the floor. The ghost figure is 1.75 m tall.</p>'+
-    '<button class="pri" id="fNext">Build my layout</button>';
+    '<button class="pri" id="fNext">Mark the floor first</button>';
   }else if(step==="design"){
     var k=kpi(P.items),nb=Object.keys(flags).length;
     var ok=P.items.filter(function(i){return isMod(i)&&i.ok}).length,tot=P.items.filter(isMod).length;
     h='<div><h2>Place your shelves</h2><p class="small muted" style="margin-top:4px">Drag a shelf, or tap it and use the arrows. Each shelf stands on the marked floor. Press OK when it sits right.</p></div>'+
+    '<div class="grp"><span class="lab">Your shelves</span><div class="chips">'+P.items.filter(isMod).map(function(i,n){return '<button data-pick="'+i.id+'" class="'+(sel===i.id?"on":"")+'" aria-label="Select shelf '+(n+1)+'">'+(n+1)+(i.ok?" ✓":"")+'</button>'}).join("")+'</div></div>'+
     '<div class="grp"><span class="lab">Add a shelf</span><div class="chips">'+ORDER.concat(['DROP']).map(function(t){return '<button data-add="'+t+'">'+TYPES[t].lab+'</button>'}).join("")+'</div></div>'+
-    '<div class="tiles"><div class="tile hi"><b>'+fmt(k.slots)+'</b><span>parcel slots</span></div><div class="tile"><b>'+ok+' / '+tot+'</b><span>shelves approved</span></div></div>'+
-    '<p class="small" style="color:'+(nb?"var(--bad)":"var(--ok)")+'">'+(nb?nb+(nb===1?" shelf is":" shelves are")+" in a bad place. Red shows where.":"Every shelf can be reached. Green is the space to stand.")+'</p>'+
-    '<button class="pri" id="dNext">Approve and see my result</button>'+
+    '<div class="tiles"><div class="tile hi"><b>'+fmt(k.slots)+'</b><span>parcel spaces</span></div><div class="tile"><b>'+ok+' / '+tot+'</b><span>shelves approved</span></div></div>'+
+    '<p class="small" style="color:'+(nb?"var(--bad)":"var(--ok)")+'">'+(nb?nb+(nb===1?" shelf is":" shelves are")+" in a bad place. Red shows where.":"Every shelf can be reached. Green is the walking space.")+'</p>'+
+    '<div id="dWarnBox"></div><button class="pri" id="dNext">See my result</button>'+
     '<details id="layOpt"'+(lopen?' open':'')+'><summary>More options for the layout</summary>'+
-    '<div class="grp"><span class="lab">Ideas for this floor</span><div class="opt">'+[["essential","Essential","Back wall only"],["balanced","Balanced","All walls"],["maximum","Maximum","Walls and a middle row"]].map(function(o){return '<button data-opt="'+o[0]+'" class="'+(P.option===o[0]?"on":"")+'"><span>'+o[1]+'<small>'+o[2]+'</small></span><b>'+fmt(opts[o[0]])+'</b></button>'}).join("")+'</div><span class="cap">Number = parcel slots.'+(P.option==="custom"?" You changed the layout by hand.":"")+' Choosing an idea replaces your hand-made layout.</span></div>'+
+    '<div class="grp"><span class="lab">Layouts to compare</span><div class="opt">'+[["essential","Back wall","Back wall only"],["balanced","All walls","Walls on all sides"],["maximum","Most shelves","Walls and a middle row"]].map(function(o){return '<button data-opt="'+o[0]+'" class="'+(P.option===o[0]?"on":"")+'"><span>'+o[1]+'<small>'+o[2]+'</small></span><b>'+fmt(opts[o[0]])+'</b></button>'}).join("")+'</div><span class="cap">Number = parcel spaces.'+(P.option==="custom"?" You changed the layout by hand.":"")+' Choosing an idea replaces your hand-made layout.</span></div>'+
+    '<div class="grp"><span class="lab">Before picture</span><div class="chips"><button data-hidep="0" class="'+(P.hideBefore?"":"on")+'">Show parcels</button><button data-hidep="1" class="'+(P.hideBefore?"on":"")+'">Hide parcels</button></div><span class="cap">The parcels in the Before picture are drawn, not real.</span></div>'+
     '<div class="grp"><span class="lab">Solution</span><div class="chips"><button data-cams="0" class="'+(P.cams?"":"on")+'">Smart shelf</button><button data-cams="1" class="'+(P.cams?"on":"")+'">Smart shelf with cameras</button></div>'+(P.cams?'<span class="cap">Camera positions are illustrative.</span>':'')+'</div>'+
-    '<div class="grp"><span class="lab">Space to stand in front, mm</span><div class="chips">'+[900,1000,1200,1500].map(function(a){return '<button data-aisle="'+a+'" class="'+(Math.round(AISLE*1000)===a?"on":"")+'">'+a+'</button>'}).join("")+'</div></div>'+
+    '<div class="grp"><span class="lab">Walking space in front, mm</span><div class="chips">'+[900,1000,1200,1500].map(function(a){return '<button data-aisle="'+a+'" class="'+(Math.round(AISLE*1000)===a?"on":"")+'">'+a+'</button>'}).join("")+'</div></div>'+
     '<div class="grp"><span class="lab">Already in your shop</span><div class="chips">'+["ENTR","COUNTER","PILLAR"].map(function(t){return '<button data-add="'+t+'">'+(t==="COUNTER"?"Furniture":TYPES[t].lab)+'</button>'}).join("")+'</div><span class="cap">Shelves keep clear of these.</span></div></details>';
   }
   var sbar=$("selbar");el.innerHTML=h;el.insertBefore(sbar,el.firstChild);
   el.querySelectorAll("[data-wall]").forEach(function(b){b.onclick=function(){var k=b.getAttribute("data-wall");P.walls[k]=!P.walls[k];save();panel()}});
-  ["fW","fD"].forEach(function(id){var i=$(id);if(i)i.oninput=function(){var v=parseFloat(i.value);if(!isFinite(v)||v<1)return;P[id==="fW"?"W":"D"]=v;recal();save()}});
+  ["fW","fD"].forEach(function(id){var i=$(id);if(i)i.oninput=function(){var v=parseFloat(i.value),k2=id==="fW"?"W":"D";if(!isFinite(v)||v<0.5||v>15){P.bad=P.bad||{};P.bad[k2]=1;fState();return}if(P.bad)delete P.bad[k2];P[k2]=v;P.fOK=true;recal();save()}});
+  if($("fRetake"))$("fRetake").onclick=function(){go("photo")};
+  if($("fNext"))fState();
   if($("fH"))$("fH").oninput=function(){var v=parseFloat(this.value);if(isFinite(v)&&v>=2){P.H=v;save()}};
-  if($("fNext")){$("fNext").disabled=!camOK;$("fNext").onclick=function(){if(recal())return;computeOpts();if(!P.items.length||P.option!=="custom"){if(P.option==="custom")P.option="essential";var kp0=P.items.filter(function(i){return T(i).keep});P.items=kp0.concat(autoLayout(P.option))}save();go("design")}}
+  if($("fNext")){$("fNext").onclick=function(){if(recal())return;computeOpts();if(!P.items.length||P.option!=="custom"){if(P.option==="custom")P.option="essential";var kp0=P.items.filter(function(i){return T(i).keep});P.items=kp0.concat(autoLayout(P.option))}save();go("design")}}
   el.querySelectorAll("[data-opt]").forEach(function(b){b.onclick=function(){P.option=b.getAttribute("data-opt");var kp=P.items.filter(function(i){return T(i).keep}),dr=P.items.filter(function(i){return T(i).drop});P.items=kp.concat(autoLayout(P.option));dr.forEach(function(d){if(!conflict(d,P.items))P.items.push(d)});sel=null;save();refresh();selUI();panel()}});
   el.querySelectorAll("[data-aisle]").forEach(function(b){b.onclick=function(){P.aisle=+b.getAttribute("data-aisle")/1000;AISLE=P.aisle;computeOpts();if(P.option!=="custom"){var dr=P.items.filter(function(i){return T(i).drop||T(i).keep});P.items=autoLayout(P.option).concat(dr)}save();refresh();selUI();panel()}});
+  el.querySelectorAll("[data-hidep]").forEach(function(b){b.onclick=function(){P.hideBefore=b.getAttribute("data-hidep")==="1";save();refresh();panel()}});
+  el.querySelectorAll("[data-pick]").forEach(function(b){b.onclick=function(){sel=b.getAttribute("data-pick");selUI();refresh()}});
   el.querySelectorAll("[data-cams]").forEach(function(b){b.onclick=function(){P.cams=b.getAttribute("data-cams")==="1";save();refresh();panel()}});
   el.querySelectorAll("[data-add]").forEach(function(b){b.onclick=function(){var ty=b.getAttribute("data-add"),n=ty==="ENTR"?mk(ty,P.W/2,P.D-ENTZ/2,180):mk(ty,P.W/2,P.D/2,0);P.items.push(n);sel=n.id;P.option="custom";save();refresh();selUI();panel()}});
   if($("layOpt"))$("layOpt").ontoggle=function(){lopen=this.open};
-  if($("dNext"))$("dNext").onclick=function(){P.items.forEach(function(i){if(isMod(i))i.ok=true});save();go("report")};
+  if($("dNext"))$("dNext").onclick=function(){var bad=P.items.filter(function(i){return conflict(i,P.items)}).length,box=$("dWarnBox");
+    if(bad&&box&&!box.firstChild){box.innerHTML='<p class="small" style="color:var(--bad)">'+bad+(bad===1?" shelf overlaps.":" shelves overlap.")+' Fix them or approve anyway.</p><div class="row"><button id="dShow">Show me</button><button id="dAny">Approve anyway</button></div>';
+      $("dShow").onclick=function(){refresh();tip("Red marks the shelves that overlap.",true)};$("dAny").onclick=function(){P.items.forEach(function(i){if(isMod(i))i.ok=true});save();go("report")};return}
+    P.items.forEach(function(i){if(isMod(i))i.ok=true});save();go("report")};
 }
 function computeOpts(){["essential","balanced","maximum"].forEach(function(o){opts[o]=slots(autoLayout(o))})}
 
@@ -630,35 +651,33 @@ function snapshots(done){
     if(i>=P.views.length){clean=false;loadView(keep);camOK=false;calibrate();done(out,bef);return}
     var v=P.views[i],im=new Image();im.onload=function(){loadView(i);camOK=false;
       if(!calibrate()){var w=Math.min(1280,P.iw),h=Math.round(w*P.ih/P.iw);renderer.setPixelRatio(1);renderer.setSize(w,h,false);var shot=function(){renderer.setClearColor(0,0);renderer.render(scene,cam);var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");x.drawImage(im,0,0,w,h);x.drawImage($("gl"),0,0,w,h);try{return c.toDataURL("image/jpeg",.9)}catch(e){return ""}};
-        if(i===0){before=true;rebuild();bef=shot();before=false}rebuild();var u=shot();if(u)out.push(u)}
+        if(i===0&&!P.hideBefore){before=true;rebuild();bef=shot();before=false}rebuild();var u=shot();if(u)out.push(u)}
       i++;next()};im.src=v.photo})();
 }
 function report(){
   var k=kpi(P.items),b=P.biz,nb=Object.keys(flags).length,cnt={};P.items.forEach(function(i){cnt[i.type]=(cnt[i.type]||0)+1});
   var est=' <span class="tag">estimate</span>';
   var h='<div class="repHead">'+(P.logo?'<img src="'+esc(P.logo)+'" alt="">':'')+'<div><h1>'+esc(P.name||"Your shop")+'</h1><p class="muted">'+(P.cams?"Smart shelves with cameras":"Smart shelves")+' on a '+P.W.toFixed(1)+' × '+P.D.toFixed(1)+' m floor.</p></div></div>'+
-  '<div class="shots n2"><figure><img src="'+(P._before||P.views[0].photo)+'" alt="Parcels on the floor, illustration"><figcaption>Before · illustration</figcaption></figure><figure><img src="'+((P._snaps||[])[0]||"")+'" alt="Your shop with smart shelves"><figcaption>After</figcaption></figure></div>'+
+  '<div class="row"><button class="pri" id="rStory" style="flex:1">Play the story</button><button id="rCopy" style="min-height:48px">Share quote</button><button id="rPdf" style="min-height:48px">PDF</button></div><p class="small muted" id="rPdfMsg" role="status"></p>'+
+  '<div class="shots n2"><figure><img src="'+(P._before||P.views[0].photo)+'" alt="Before"><figcaption>Before'+(P.hideBefore?'':' · illustration')+'</figcaption></figure><figure><img src="'+((P._snaps||[])[0]||"")+'" alt="Your shop with smart shelves"><figcaption>After</figcaption></figure></div>'+
   ((P._snaps||[]).length>1?'<div class="shots n'+((P._snaps||[]).length-1)+'">'+(P._snaps||[]).slice(1).map(function(u){return '<img src="'+u+'" alt="Another view with smart shelves">'}).join("")+'</div>':'')+
-  '<button class="pri" id="rPdf">Generate the report (PDF)</button><p class="small muted" id="rPdfMsg" style="margin-top:-12px"></p>'+
-  '<div class="tiles"><div class="tile hi"><em>Capacity</em><b>'+fmt(k.slots)+'</b><span>parcels on the shelves at once</span></div><div class="tile"><em>Throughput</em><b>'+fmt(k.day)+'</b><span>parcels a day'+est+'</span></div><div class="tile"><em>Income</em><b>€'+fmt(k.income)+'</b><span>a month · €'+fmt(k.income*12)+' a year'+est+'</span></div><div class="tile"><em>Labour saved</em><b>'+fmt(k.hours)+' h</b><span>staff time a month'+est+'</span></div></div>'+
-  '<div class="tiles"><div class="tile"><b>Every slot</b><span>has its own guide light</span></div><div class="tile"><b>'+(k.drops?"Yes":"No")+'</b><span>drop-off box in the layout</span></div><div class="tile"><b>50 in 5 min</b><span>parcels put away <span class="tag">demo value</span></span></div><div class="tile"><b>To measure</b><span>share of handovers automated</span></div></div>'+
-  '<div class="card"><h2>Three ideas for this floor</h2><div class="bars">'+[["essential","Essential"],["balanced","Balanced"],["maximum","Maximum"]].map(function(o){var mx=Math.max(opts.maximum||1,k.slots);return '<div class="bar'+(P.option===o[0]?" on":"")+'"><span>'+o[1]+'</span><i style="width:'+Math.max(4,Math.round(opts[o[0]]/mx*100))+'%"></i><b>'+fmt(opts[o[0]])+'</b></div>'}).join("")+(P.option==="custom"?'<div class="bar on"><span>Your design</span><i style="width:'+Math.max(4,Math.round(k.slots/Math.max(opts.maximum||1,k.slots)*100))+'%"></i><b>'+fmt(k.slots)+'</b></div>':'')+'</div><p class="cap">Parcel slots per idea.</p></div>'+
+    '<div class="tiles"><div class="tile hi"><em>Capacity</em><b>'+fmt(k.slots)+'</b><span>parcels on the shelves at once</span></div><div class="tile"><em>Throughput</em><b>'+fmt(k.day)+'</b><span>parcels a day'+est+'</span></div><div class="tile"><em>Income</em><b>€'+fmt(k.income)+'</b><span>a month · €'+fmt(k.income*12)+' a year'+est+'</span></div><div class="tile"><em>Labour saved</em><b>'+fmt(k.hours)+' h</b><span>staff time a month'+est+'</span></div></div>'+
+  '<div class="tiles"><div class="tile"><b>Every slot</b><span>has its own guide light</span></div><div class="tile"><b>'+(k.drops?"Included":"Not included")+'</b><span>drop-off box</span></div><div class="tile"><b>50 in 5 min</b><span>parcels put away <span class="tag">demo value</span></span></div><div class="tile"><b>To measure</b><span>share of handovers automated</span></div></div>'+
+  '<div class="card"><h2>Three layouts to compare</h2><div class="bars">'+[["essential","Back wall"],["balanced","All walls"],["maximum","Most shelves"]].map(function(o){var mx=Math.max(opts.maximum||1,k.slots);return '<div class="bar'+(P.option===o[0]?" on":"")+'"><span>'+o[1]+'</span><i style="width:'+Math.max(4,Math.round(opts[o[0]]/mx*100))+'%"></i><b>'+fmt(opts[o[0]])+'</b></div>'}).join("")+(P.option==="custom"?'<div class="bar on"><span>Your design</span><i style="width:'+Math.max(4,Math.round(k.slots/Math.max(opts.maximum||1,k.slots)*100))+'%"></i><b>'+fmt(k.slots)+'</b></div>':'')+'</div><p class="cap">Parcel spaces per layout.</p></div>'+
   (nb?'<p class="small" style="color:var(--bad)">'+nb+' shelf position'+(nb===1?"":"s")+' still marked red. Fix in Design.</p>':'')+
   (function(){var c2={};P.items.filter(isMod).forEach(function(i){c2[i.type]=(c2[i.type]||0)+1});var row=function(a,b){return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'},rs=runs(P.items),c18=0,c9=0,t18=0,t9=0;
     rs.forEach(function(r){[r[0],r[r.length-1]].forEach(function(e){if(T(e).h>=1.8)c18++;else c9++});for(var i=0;i<r.length-1;i++){if(Math.max(T(r[i]).h,T(r[i+1]).h)>=1.8)t18++;else t9++}});
-    return '<div class="card"><h2>Your quote</h2><table>'+ORDER.filter(function(t){return c2[t]}).map(function(t){return row('Module '+Math.round(TYPES[t].w*1000)+' · '+Math.round(TYPES[t].w*1000)+' × 356 × '+Math.round(TYPES[t].h*1000)+' mm · '+TYPES[t].lv+' shelves',c2[t])}).join("")+
+    return '<details class="card"><summary><b>Parts list</b> <span class="small muted">for the team</span></summary><table>'+ORDER.filter(function(t){return c2[t]}).map(function(t){return row('Module '+Math.round(TYPES[t].w*1000)+' · '+Math.round(TYPES[t].w*1000)+' × 356 × '+Math.round(TYPES[t].h*1000)+' mm · '+TYPES[t].lv+' shelves',c2[t])}).join("")+
     (c18?row('Side cover · 7 × 356 × 1800 mm',c18):'')+(c9?row('Side cover · 7 × 356 × 900 mm',c9):'')+(t18?row('Front cover (joint) · 68 × 7 × 1800 mm',t18):'')+(t9?row('Front cover (joint) · 68 × 7 × 900 mm',t9):'')+
-    row('Electronic divider with guide light',fmt(k.dividers))+(k.drops?row('Drop-off box · 600 × 600 × 1100 mm',k.drops):'')+(P.cams?row('Cameras · 1 per bundle',k.cams):'')+
-    row('Slots',fmt(k.slots))+row('Shelves',k.levels)+row('Shelf frontage',k.front.toFixed(1)+' m')+row('Linear shelf length',k.shelfM.toFixed(1)+' m')+row('Space to stand',Math.round(AISLE*1000)+' mm')+row('Bundles · '+perB()+' shelf modules + 1 camera',k.bundles)+row('Price per bundle','€'+fmt(k.price))+'<tr><td><b>Total</b> <span class="tag">indicative</span></td><td style="font-size:1.25rem">€'+fmt(k.total)+'</td></tr></table></div>'})()+
-  '<details><summary>How we got these numbers</summary><div class="grp" style="margin-top:12px"><div class="row"><label class="f">Slots in use %<input type="number" data-biz="fill" value="'+b.fill+'" step="5" min="1"></label><label class="f">Days a parcel waits<input type="number" data-biz="dwell" value="'+b.dwell+'" step="0.5" min="0.1"></label><label class="f">Open days a month<input type="number" data-biz="days" value="'+b.days+'" min="1"></label></div>'+
+    row('Light dividers',fmt(k.dividers))+(k.drops?row('Drop-off box · 600 × 600 × 1100 mm',k.drops):'')+(P.cams?row('Cameras · 1 per bundle',k.cams):'')+
+    row('Parcel spaces',fmt(k.slots))+row('Shelves',k.levels)+row('Shelf width in total',k.front.toFixed(1)+' m')+row('Shelf length in total',k.shelfM.toFixed(1)+' m')+row('Walking space in front',AISLE.toFixed(1)+' m')+row('Price','Bloq.it will confirm')+'</table></details>'})()+
+  '<details id="howDet"><summary>How we got these numbers</summary><div class="grp" style="margin-top:12px"><div class="row"><label class="f">Slots in use %<input type="number" data-biz="fill" value="'+b.fill+'" step="5" min="1"></label><label class="f">Days a parcel waits<input type="number" data-biz="dwell" value="'+b.dwell+'" step="0.5" min="0.1"></label><label class="f">Open days a month<input type="number" data-biz="days" value="'+b.days+'" min="1"></label></div>'+
     '<div class="row"><label class="f">Income per parcel €<input type="number" data-biz="fee" value="'+b.fee+'" step="0.01" min="0"></label><label class="f">Seconds saved per parcel<input type="number" data-biz="secs" value="'+b.secs+'" step="5" min="0"></label></div>'+
-    '<div class="row"><label class="f">Price per bundle €<input type="number" data-biz="price" value="'+k.price+'" step="5" min="0"></label><label class="f">Shelf modules per bundle<input type="number" data-biz="per" value="'+perB()+'" step="1" min="1"></label></div>'+
-    '<p class="small muted">Estimates to test, not measured. Parcels a day = slots × share in use ÷ days a parcel waits.</p></div></details>'+
-  '<div class="row"><button class="pri" id="rQuote" style="flex:1">Order online</button><button id="rCopy" style="min-height:48px">Copy summary</button><button id="rBack" style="min-height:48px">Change the design</button></div><p class="small muted" id="rMsg"></p>'+
+        '<p class="small muted">Estimates to test, not measured. Parcels a day = slots × share in use ÷ days a parcel waits.</p></div></details>'+
+  '<div class="row"><button id="rQuote" style="min-height:48px;flex:1">Order online</button><button id="rBack" style="min-height:48px">Change the design</button></div><p class="small muted" id="rMsg"></p>'+
   '<p class="cap">Concept view. Shelf sizes are the current Shop modules. Final layout is confirmed on site.</p>';
-  h+='<div class="card"><h2>See it in action</h2><p class="small muted" style="margin-bottom:12px">Watch your parcels move from the floor onto the new shelves.</p><button class="pri" id="rStory">Play the story</button></div>';
   $("rep").innerHTML=h;
-  $("rep").querySelectorAll("[data-biz]").forEach(function(i){i.onchange=function(){var v=parseFloat(i.value);if(!isFinite(v)||v<0)return;if(i.getAttribute("data-biz")==="per"&&v<1)return;P.biz[i.getAttribute("data-biz")]=v;save();P._snaps=P._snapsKeep;report();$("rep").querySelector("details").open=true}});
+  $("rep").querySelectorAll("[data-biz]").forEach(function(i){i.onchange=function(){var v=parseFloat(i.value);if(!isFinite(v)||v<0)return;if(i.getAttribute("data-biz")==="per"&&v<1)return;P.biz[i.getAttribute("data-biz")]=v;save();P._snaps=P._snapsKeep;report();$("howDet").open=true}});
   $("rBack").onclick=function(){go("design")};
   $("rPdf").onclick=function(){makePdf(k,P._snapsKeep||[])};
   $("rStory").onclick=function(){fromReport=true;go("design");startStory()};
@@ -693,12 +712,12 @@ function makePdf(k,snaps){
     d.addPage();band(2);F("bold",22,K);d.text("Your quote",M,38);F("normal",10.5,G);d.text(String(P.name||"Your shop").slice(0,60)+"  |  "+today,M,44.5);
     var cnt={};P.items.filter(isMod).forEach(function(i){cnt[i.type]=(cnt[i.type]||0)+1});
     var rows=ORDER.filter(function(t){return cnt[t]}).map(function(t){return ["Shelf module "+Math.round(TYPES[t].w*1000),Math.round(TYPES[t].w*1000)+" x 356 x "+Math.round(TYPES[t].h*1000)+" mm, "+TYPES[t].lv+" shelves",cnt[t]]});
-    rows.push(["Electronic divider","with guide light",n(k.dividers)],["Side cover","row ends, 7 mm",k.covers],["Front cover","joints, 68 mm",k.trims]);if(k.drops)rows.push(["Drop-off box","600 x 600 x 1100 mm",k.drops]);if(P.cams)rows.push(["Camera","1 per bundle",k.cams]);
+    rows.push(["Light dividers","with guide light",n(k.dividers)],["Side cover","row ends, 7 mm",k.covers],["Front cover","joints, 68 mm",k.trims]);if(k.drops)rows.push(["Drop-off box","600 x 600 x 1100 mm",k.drops]);if(P.cams)rows.push(["Camera","1 per bundle",k.cams]);
     var tx=M,tw=168,ty=52,rh=8;d.setFillColor(K[0],K[1],K[2]);d.roundedRect(tx,ty,tw,rh+1,2,2,"F");F("bold",8.5,[255,255,255]);d.text("ITEM",tx+5,ty+6);d.text("DETAIL",tx+62,ty+6);d.text("QTY",tx+tw-5,ty+6,{align:"right"});ty+=rh+1;
     rows.forEach(function(r,i){if(i%2===0){d.setFillColor(247,247,248);d.rect(tx,ty,tw,rh,"F")}F("bold",9.5,K);d.text(String(r[0]),tx+5,ty+5.5);F("normal",9,G);d.text(String(r[1]),tx+62,ty+5.5);F("bold",10,K);d.text(String(r[2]),tx+tw-5,ty+5.5,{align:"right"});ty+=rh});
-    d.setDrawColor(L[0],L[1],L[2]);d.setLineWidth(.3);d.line(tx,ty,tx+tw,ty);F("normal",9,G);d.text("Slots "+n(k.slots)+"   |   Shelves "+k.levels+"   |   Shelf frontage "+k.front.toFixed(1)+" m   |   Space to stand "+Math.round(AISLE*1000)+" mm",tx+5,ty+6.5);
-    var px=tx+tw+10,pw=W-M-px,py=52;d.setFillColor(O[0],O[1],O[2]);d.roundedRect(px,py,pw,52,3,3,"F");F("bold",8,[255,237,213]);d.text("YOUR INVESTMENT",px+7,py+10);F("bold",30,[255,255,255]);d.text("EUR "+n(k.total),px+7,py+27);
-    F("normal",9,[255,255,255]);d.text(k.bundles+" bundle"+(k.bundles===1?"":"s")+" x EUR "+n(k.price),px+7,py+36);d.text("1 bundle = "+perB()+" shelf modules + 1 camera",px+7,py+41.5);F("normal",7.5,[255,237,213]);d.text("Indicative. Final price confirmed by Bloq.it.",px+7,py+47.5);
+    d.setDrawColor(L[0],L[1],L[2]);d.setLineWidth(.3);d.line(tx,ty,tx+tw,ty);F("normal",9,G);d.text("Parcel spaces "+n(k.slots)+"   |   Shelves "+k.levels+"   |   Shelf width in total "+k.front.toFixed(1)+" m   |   Walking space in front "+(AISLE).toFixed(1)+" m",tx+5,ty+6.5);
+    var px=tx+tw+10,pw=W-M-px,py=52;d.setFillColor(O[0],O[1],O[2]);d.roundedRect(px,py,pw,52,3,3,"F");F("bold",8,[255,237,213]);d.text("PRICE",px+7,py+10);F("bold",20,[255,255,255]);d.text("To be confirmed",px+7,py+25);
+    F("normal",9,[255,255,255]);d.text("Bloq.it will confirm the price",px+7,py+36);d.text("for this layout.",px+7,py+41.5);
     py+=58;d.setFillColor(255,247,237);d.roundedRect(px,py,pw,58,3,3,"F");F("bold",8,O);d.text("WHAT YOU GET",px+7,py+9);
     [["Capacity",n(k.slots)+" parcels"],["Throughput",n(k.day)+" parcels a day"],["Income","EUR "+n(k.income)+" a month"],["Labour saved",n(k.hours)+" h a month"]].forEach(function(r,i){var yy=py+18+i*9.5;F("normal",9,G);d.text(r[0],px+7,yy);F("bold",10.5,K);d.text(r[1],px+pw-7,yy,{align:"right"});if(i<3){d.setDrawColor(254,215,170);d.setLineWidth(.2);d.line(px+7,yy+3,px+pw-7,yy+3)}});
     F("normal",7.5,G);d.text("Throughput, income and labour saved are estimates.",px+7,py+54);
@@ -723,17 +742,18 @@ function go(s){
   $("sSign").classList.remove("on");$("sWelcome").classList.toggle("on",s==="photo");$("sWork").classList.toggle("on",s==="floor"||s==="design");$("sReport").classList.toggle("on",s==="report");
   tip("");$("selbar").style.display="none";
   if(s==="floor"||s==="design"){layout();if(s==="floor")recal();else{computeOpts();refresh();selUI()}panel();layout()}
-  if(mode3){mode3=false;$("m3").textContent="Move around";$("m3").classList.remove("on")}viewsUI();story=null;$("st").textContent="Play the story";$("st").classList.remove("on");$("m3").style.display=s==="design"?"block":"none";$("st").style.display=s==="design"&&fromReport?"block":"none";$("stBack").style.display=s==="design"&&fromReport?"block":"none";if(s!=="design")fromReport=false;$("ba").style.display=s==="design"?"block":"none";before=false;$("ba").textContent="Show before";
+  if(mode3){mode3=false;$("m3").textContent="Walk around";$("m3").classList.remove("on")}viewsUI();story=null;$("st").textContent="Play the story";$("st").classList.remove("on");$("m3").style.display=s==="design"?"block":"none";$("st").style.display=s==="design"&&fromReport?"block":"none";$("stBack").style.display=s==="design"&&fromReport?"block":"none";if(s!=="design")fromReport=false;$("ba").style.display=s==="design"?"block":"none";before=false;$("ba").textContent="Before / After";
+  navUI();
   if(s==="report"){computeOpts();$("rep").innerHTML='<p class="muted">Building your result…</p>';snapshots(function(u,bf){P._snaps=u;P._snapsKeep=u;P._before=bf||P.views[0].photo;report()})}
 }
 document.querySelectorAll("#steps button").forEach(function(b){b.onclick=function(){if(!signed)return;go(b.getAttribute("data-go"))}});
 if("serviceWorker" in navigator&&location.protocol!=="file:"){navigator.serviceWorker.register("sw.js").catch(function(){})}
 window.addEventListener("error",function(e){say("Something went wrong: "+(e.message||"unknown error"),true)});
-var signed=false;$("signIn").onclick=function(){signed=true;go("photo")};
-$("ba").onclick=function(){if(story)endStory();before=!before;$("ba").textContent=before?"Show after":"Show before";$("ba").classList.toggle("on",before);sel=null;$("selbar").style.display="none";refresh()};
+var signed=true;$("signIn").onclick=function(){say("Demo. No account is checked and nothing is sent. Sign-in comes with the full app.")};
+$("ba").onclick=function(){if(story)endStory();before=!before;$("ba").setAttribute("aria-pressed",before?"true":"false");$("ba").classList.toggle("on",before);sel=null;$("selbar").style.display="none";refresh()};
 function start(url,w,h,pts,W,D){
   AISLE=1.2;var keep=P||blank();P=blank();P.name=$("wName").value.trim();P.logo=keep.logo||"";P.photo=url;P.iw=w;P.ih=h;if(W){P.W=W;P.D=D}
-  P.pts=pts||[[w*.3,h*.55],[w*.7,h*.55],[w*.95,h*.92],[w*.05,h*.92]];P.v=0;P.views=[{photo:url,iw:w,ih:h,pts:P.pts}];
+  P.fOK=!!pts;P.hideBefore=!pts;P.pts=pts||[[w*.3,h*.55],[w*.7,h*.55],[w*.95,h*.92],[w*.05,h*.92]];P.v=0;P.views=[{photo:url,iw:w,ih:h,pts:P.pts}];
   $("photo").onerror=function(){say("The photo could not be shown. Try another file.",true)};$("photo").onload=function(){try{save();go("floor")}catch(e){say("Something went wrong: "+(e&&e.message||e),true)}};$("photo").src=url;
 }
 function say(t,bad){var e=$("wMsg");if(!e)return;e.textContent=t||"";e.style.color=bad?"var(--bad)":"var(--muted)";e.style.display=t?"block":"none"}
@@ -776,8 +796,8 @@ function demoRoom(cp,lk){
   var pts=[[0,0],[4,0],[4,3.5],[0,3.5]].map(function(p){var v=new THREE.Vector3(p[0],0,p[1]).project(c);return [(v.x+1)/2*w,(1-v.y)/2*h]});
   var url=r.domElement.toDataURL("image/jpeg",.9);r.dispose();return {url:url,w:w,h:h,pts:pts};
 }
-var old=load();if(old){$("wResume").style.display="";$("wResume").onclick=function(){P=old;$("wName").value=P.name||"";$("photo").onload=function(){camOK=false;var e=calibrate();go(e?"floor":(P.items.length?"design":"floor"))};$("photo").src=P.photo}}
-loadModels();
+var old=load();if(old){$("wResume").style.display="";$("wResume").onclick=function(){P=old;P.fOK=true;$("wName").value=P.name||"";$("photo").onload=function(){camOK=false;var e=calibrate();go(e?"floor":(P.items.length?"design":"floor"))};$("photo").src=P.photo}}
+loadModels();go("photo");
 window.__sv={select:function(id){sel=id;selUI();refresh()},startStory:startStory,story:function(){return story},setT:function(sec){if(story)story.t0=performance.now()-sec*1000},mode3:function(){return mode3},orb:orb,setMode3:setMode3,draw:function(){draw()},models:function(){return [Object.keys(models),!!divModel]},P:function(){return P},cam:cam,flags:function(){return flags},go:go,camOK:function(){return camOK}};
 })();
 </script>
