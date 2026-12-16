@@ -200,7 +200,7 @@
   // ---------- loop ----------
   var clock = new T.Clock(), tmp = new T.Matrix4();
   renderer.setAnimationLoop(function (time, frame) {
-    var dt = Math.min(0.05, clock.getDelta());
+    var raw = clock.getDelta(), dt = Math.min(0.5, raw); // real time, so slow devices do not play the animation in slow motion
     if (S.xr && frame) {
       var ref = renderer.xr.getReferenceSpace();
       if (S.mode === "aim" && hts) {
@@ -214,7 +214,7 @@
     if (S.mode === "aim") { if (!S.xr) { reticle.position.set(0, 0, 0); } if (S.placedOnce || !S.xr) root.position.copy(reticle.position); else if (S.hasHit) root.position.copy(reticle.position); reticle.visible = S.hasHit && !(S.placedOnce && false); }
     else reticle.visible = false;
     root.visible = S.mode !== "start" && (S.mode !== "aim" || S.hasHit || S.placedOnce);
-    ring.rotation.y += dt * 0.8;
+    ring.rotation.y += Math.min(0.05, dt) * 0.8;
     if (S.anim) {
       S.anim.t += dt;
       if (S.anim.kind === "fill") { if (setParcels(S.anim.t)) { S.anim = null; mode("filled", 2); } }

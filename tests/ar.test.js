@@ -8,6 +8,8 @@ const SHOTS = process.env.SHOTS || "";
   const errs = []; let fail = null;
   try {
     const c = await b.newContext({ ...devices["iPhone 14"] }); const p = await c.newPage();
+    // Slow the CPU like a GPU-less CI runner. The animation must follow real time, not frame count.
+    const cdp = await c.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 12 });
     p.on("pageerror", e => errs.push(String(e))); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
     await p.goto("http://localhost:8099/ar/index.html"); await p.waitForTimeout(1200);
     const shot = n => SHOTS && p.screenshot({ path: path.join(SHOTS, n + ".png") });
