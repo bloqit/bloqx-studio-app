@@ -9,7 +9,8 @@
     "test": "node tests/flow.test.js && node tests/video.test.js && node tests/ar.test.js && node tests/place.test.js",
     "test:ar": "node tests/ar.test.js",
     "test:video": "node tests/video.test.js",
-    "test:place": "node tests/place.test.js"
+    "test:place": "node tests/place.test.js",
+    "test:ux": "node tests/ux/run.js"
   },
   "devDependencies": {
     "playwright": "^1.48.0"
