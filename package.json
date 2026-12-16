@@ -1,0 +1,12 @@
+{
+  "name": "bloqx-app",
+  "private": true,
+  "version": "0.2.0",
+  "license": "UNLICENSED",
+  "description": "Bloq.X Shop View and MegaPoint: see the solution in a photo of the real place",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node tests/flow.test.js"
+  },
+  "devDependencies": { "playwright": "^1.48.0" }
+}
