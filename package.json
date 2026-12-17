@@ -6,10 +6,11 @@
   "description": "Bloq.X Shop View and MegaPoint: see the solution in a photo of the real place",
   "scripts": {
     "start": "node tools/serve.js",
-    "test": "node tests/fixes.test.js && node tests/flow.test.js && node tests/video.test.js && node tests/ar.test.js && node tests/place.test.js",
+    "test": "node tests/fixes.test.js && node tests/flow.test.js && node tests/video.test.js && node tests/ar.test.js && node tests/place.test.js && node tests/usdz.test.js",
     "test:ar": "node tests/ar.test.js",
     "test:video": "node tests/video.test.js",
     "test:fixes": "node tests/fixes.test.js",
+    "test:usdz": "node tests/usdz.test.js",
     "test:place": "node tests/place.test.js",
     "test:ux": "node tests/ux/run.js",
     "test:qa": "node tests/qa/run.js"

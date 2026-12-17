@@ -31,3 +31,15 @@ Headless tests cover the preview flow (`npm run test:ar`). WebXR code paths (hit
 4. Real .glb models from Andre Lima instead of drawn boxes.
 5. Light estimation so the shelf matches the room light.
 6. Button colour: set `--action` in `app/ar/index.html` once Gilad names the colour.
+
+## iPhone AR with Apple Quick Look (added 17 Dec 2026)
+- iPhone browsers (Safari and Chrome) have no WebXR. Apple's way is Quick Look with a USDZ file.
+- The planner's Result page has "View in your room": it turns the designed layout into a USDZ file in the browser (three.js USDZExporter, vendored) and opens Quick Look. Real size, anchored on the floor.
+- "Download 3D file" saves the same .usdz. On iPhone, open it from Files to see it in AR. Use this when Quick Look does not open from inside the Claude artifact frame.
+- The AR page (`app/ar/`) shows "View in your room (iPhone)" when Quick Look is available.
+- Quick Look shows the model only: no app buttons, no parcel animation, no "Bloq.X it".
+- Test: `npm run test:usdz` checks the file is a valid USDZ with model.usda first, parts, textures and floor anchoring. Not yet opened on a real iPhone.
+
+## Test link for phones (GitHub Pages)
+- `.github/workflows/pages.yml` publishes `app/` when started by hand (Actions > Publish test link > Run workflow).
+- First enable Pages: repo Settings > Pages > Source: GitHub Actions. Pages from a private repo needs a paid GitHub plan. Anyone with the link can open the page.

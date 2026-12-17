@@ -226,6 +226,28 @@
   function resize() { if (S.xr) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
   addEventListener("resize", resize); resize();
 
+  // ---------- iPhone: Apple Quick Look with a USDZ file of the shelf ----------
+  function usdz() {
+    shelfG.updateMatrixWorld(true);
+    var out = new T.Group(), conv = {}, im = new T.Matrix4(), inv = new T.Matrix4().copy(shelfG.matrixWorld).invert();
+    function mat(m) { if (m.isMeshStandardMaterial) return m; if (conv[m.uuid]) return conv[m.uuid]; var c = new T.MeshStandardMaterial({ color: m.color ? m.color.clone() : new T.Color(0xffffff), roughness: 0.5, transparent: !!m.transparent, opacity: m.opacity }); if (m.color && m.color.g > 0.8 && m.color.r < 0.3) c.emissive = m.color.clone(); conv[m.uuid] = c; return c; }
+    shelfG.traverse(function (o) {
+      if (!o.isMesh || !o.material || o.material.visible === false || o.material.colorWrite === false) return;
+      var m = mat(o.material), base = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+      function add(w) { var n = new T.Mesh(o.geometry, m); w.decompose(n.position, n.quaternion, n.scale); out.add(n); }
+      if (o.isInstancedMesh) { for (var i = 0; i < o.count; i++) { o.getMatrixAt(i, im); add(new T.Matrix4().multiplyMatrices(base, im)); } } else add(base);
+    });
+    return new T.USDZExporter().parse(out).then(function (u8) { return new Blob([u8], { type: "model/vnd.usdz+zip" }); });
+  }
+  var qa = document.createElement("a"), canQL = !!(qa.relList && qa.relList.supports && qa.relList.supports("ar")) && !!T.USDZExporter && !!window.fflate;
+  $("goQL").onclick = function () {
+    $("arNote").textContent = "Building the 3D file…";
+    usdz().then(function (blob) {
+      var a = document.createElement("a"); a.rel = "ar"; a.href = URL.createObjectURL(blob) + "#allowsContentScaling=0"; a.appendChild(document.createElement("img")); document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 3000);
+      $("arNote").textContent = "Opening AR. Point the camera at the floor.";
+    }, function (e) { $("arNote").textContent = "Could not build the 3D file: " + (e && e.message || e); });
+  };
+
   // ---------- boot ----------
   scene.background = BG; build(); ui();
   $("goPrev").classList.remove("hide");
@@ -235,6 +257,7 @@
       if (ok) { $("goAR").classList.remove("hide"); $("goPrev").classList.remove("main"); note.textContent = ""; }
       else note.textContent = "AR needs Chrome on an Android phone with Google AR services. Here you can open the 3D preview.";
     }).catch(function () { note.textContent = "AR is not available in this browser. Here you can open the 3D preview."; });
-  } else note.textContent = "AR needs Chrome on an Android phone, on a secure (https) page. iPhone Safari cannot run it yet. Open the 3D preview, or use the photo planner.";
-  window.__ar = { S: S, plist: function () { return plist.length; } };
+  } else note.textContent = canQL ? "On iPhone, tap View in your room. The shelf opens in Apple AR on your floor." : "AR needs Chrome on an Android phone, on a secure (https) page. Open the 3D preview, or use the photo planner.";
+  if (canQL) { $("goQL").classList.remove("hide"); $("goPrev").classList.remove("main"); }
+  window.__ar = { usdz: usdz, S: S, plist: function () { return plist.length; } };
 })();

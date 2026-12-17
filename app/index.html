@@ -261,6 +261,8 @@ details.card>summary{cursor:pointer;list-style:none;min-height:44px;display:flex
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="vendor/RoomEnvironment.js"></script>
+<script src="vendor/fflate.min.js"></script>
+<script src="vendor/USDZExporter.js"></script>
 <script>
 (function(){"use strict";
 var $=function(i){return document.getElementById(i)},KEY="bloqx-shop-view-v1";
@@ -691,6 +693,7 @@ function report(){
   var est=' <span class="tag">estimate</span>';
   var h='<div class="repHead">'+(P.logo?'<img src="'+esc(P.logo)+'" alt="">':'')+'<div><h1>'+esc(P.name||"Your shop")+'</h1><p class="muted">'+(P.cams?"Smart shelves with cameras":"Smart shelves")+' on a '+P.W.toFixed(1)+' × '+P.D.toFixed(1)+' m floor.</p></div></div>'+
   '<div class="row"><button class="pri" id="rStory" style="flex:1">Play the story</button><button id="rCopy" style="min-height:48px">Share quote</button><button id="rPdf" style="min-height:48px">PDF</button></div><p class="small muted" id="rPdfMsg" role="status"></p>'+
+  '<div class="card"><b>See it in your room</b><p class="small muted" style="margin:4px 0 12px">iPhone and iPad: the shelves open in AR on your floor. Other devices: download the 3D file.</p><div class="row"><button class="pri" id="rAR" style="flex:1">View in your room</button><button id="rUsdz" style="min-height:48px">Download 3D file</button></div><p class="small muted" id="rArMsg" role="status" style="margin-top:8px"></p></div>'+
   '<div class="shots n2"><figure><img src="'+(P._before||P.views[0].photo)+'" alt="Before"><figcaption>Before'+(P.hideBefore?'':' · illustration')+'</figcaption></figure><figure><img src="'+((P._snaps||[])[0]||"")+'" alt="Your shop with smart shelves"><figcaption>After</figcaption></figure></div>'+
   ((P._snaps||[]).length>1?'<div class="shots n'+((P._snaps||[]).length-1)+'">'+(P._snaps||[]).slice(1).map(function(u){return '<img src="'+u+'" alt="Another view with smart shelves">'}).join("")+'</div>':'')+
     '<div class="tiles"><div class="tile hi"><em>Capacity</em><b>'+fmt(k.slots)+'</b><span>parcels on the shelves at once</span></div><div class="tile"><em>Throughput</em><b>'+fmt(k.day)+'</b><span>parcels a day'+est+'</span></div><div class="tile"><em>Income</em><b>€'+fmt(k.income)+'</b><span>a month · €'+fmt(k.income*12)+' a year'+est+'</span></div><div class="tile"><em>Labour saved</em><b>'+fmt(k.hours)+' h</b><span>staff time a month'+est+'</span></div></div>'+
@@ -711,6 +714,7 @@ function report(){
   $("rep").innerHTML=h;
   $("rep").querySelectorAll("[data-biz]").forEach(function(i){i.onchange=function(){var v=parseFloat(i.value);if(!isFinite(v)||v<0)return;if(i.getAttribute("data-biz")==="per"&&v<1)return;P.biz[i.getAttribute("data-biz")]=v;save();P._snaps=P._snapsKeep;report();$("howDet").open=true}});
   $("rBack").onclick=function(){go("design")};
+  $("rAR").onclick=function(){quickLook($("rArMsg"))};$("rUsdz").onclick=function(){saveUsdz($("rArMsg"))};
   $("rPdf").onclick=function(){makePdf(k,P._snapsKeep||[])};
   $("rStory").onclick=function(){fromReport=true;go("design");startStory()};
   $("stBack").onclick=function(){if(story)endStory();go("report")};
@@ -761,6 +765,31 @@ function makePdf(k,snaps){
     if(window.claude&&window.claude.use){window.claude.use("downloads").then(function(dl){if(!dl){local();return}return dl.save({filename:name,data:d.output("blob")}).then(function(){msg.textContent="Report saved: "+name},function(e){msg.textContent=e&&e.code==="declined"?"Save cancelled.":"Could not save the report."})},local)}else local();
   }catch(e){msg.textContent="Could not build the report: "+(e&&e.message||e)}
 }
+
+
+/* ---------- iPhone AR: Apple Quick Look with a USDZ file of this layout ---------- */
+function arScene(){
+  var mods=P.items.filter(function(i){return isMod(i)||T(i).drop});if(!mods.length)return null;
+  var cx=0,cz=0;mods.forEach(function(i){cx+=i.x;cz+=i.z});cx/=mods.length;cz/=mods.length;
+  var src=new THREE.Group();mods.forEach(function(it){var s=shelf(it,false);s.position.x-=cx;s.position.z-=cz;src.add(s)});
+  var cv=covers(P.items);cv.position.set(-cx,0,-cz);src.add(cv);
+  src.updateMatrixWorld(true);var out=new THREE.Group(),conv={},mx=new THREE.Matrix4(),im=new THREE.Matrix4();
+  var mat=function(m){if(m.isMeshStandardMaterial)return m;if(conv[m.uuid])return conv[m.uuid];var c=new THREE.MeshStandardMaterial({color:m.color?m.color.clone():new THREE.Color(0xffffff),roughness:.5,transparent:!!m.transparent,opacity:m.opacity});if(m===M.led)c.emissive=new THREE.Color(0x19ff8c);conv[m.uuid]=c;return c};
+  src.traverse(function(o){if(!o.isMesh||!o.material||o.material===M.hide||o.material===M.caster||o.material.visible===false||o.material.colorWrite===false)return;var m=mat(o.material);
+    var add=function(w){var n=new THREE.Mesh(o.geometry,m);w.decompose(n.position,n.quaternion,n.scale);out.add(n)};
+    if(o.isInstancedMesh){for(var i=0;i<o.count;i++){o.getMatrixAt(i,im);add(mx.clone().multiplyMatrices(o.matrixWorld,im))}}else add(o.matrixWorld.clone())});
+  return out}
+function usdz(){var sc3=arScene();if(!sc3)return Promise.reject(new Error("Add a shelf first."));if(!THREE.USDZExporter||!window.fflate)return Promise.reject(new Error("The 3D export tool did not load."));
+  return new THREE.USDZExporter().parse(sc3).then(function(u8){return new Blob([u8],{type:"model/vnd.usdz+zip"})})}
+function arName(){return (String(P.name||"shop").replace(/[^A-Za-z0-9 _-]/g,"").trim().replace(/\s+/g,"-")||"shop")+"-bloqx.usdz"}
+function quickLook(msg){msg.textContent="Building the 3D file…";usdz().then(function(blob){
+  var a=document.createElement("a"),ok=!!(a.relList&&a.relList.supports&&a.relList.supports("ar"));
+  if(!ok){msg.textContent="The AR view opens on iPhone and iPad. Here, use Download 3D file.";return}
+  a.rel="ar";a.href=URL.createObjectURL(blob)+"#allowsContentScaling=0";a.appendChild(document.createElement("img"));document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},3000);
+  msg.textContent="Opening AR. Point the camera at the floor. If nothing opens, use Download 3D file."},function(e){msg.textContent="Could not build the 3D file: "+(e&&e.message||e)})}
+function saveUsdz(msg){msg.textContent="Building the 3D file…";usdz().then(function(blob){var name=arName(),done="Saved: "+name+". On iPhone, open it from Files to see it in your room.";
+  var local=function(){try{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();msg.textContent=done}catch(e){msg.textContent="Could not save the file here."}};
+  if(window.claude&&window.claude.use){window.claude.use("downloads").then(function(dl){if(!dl){local();return}return dl.save({filename:name,data:blob}).then(function(){msg.textContent=done},function(e){msg.textContent=e&&e.code==="declined"?"Save cancelled.":"Could not save the file."})},local)}else local()},function(e){msg.textContent="Could not build the 3D file: "+(e&&e.message||e)})}
 
 /* ---------- flow ---------- */
 var fromReport=false;
@@ -830,7 +859,7 @@ function demoRoom(cp,lk){
 }
 var old=load();if(old){$("wResume").style.display="";$("wResume").onclick=function(){P=old;P.fOK=true;$("wName").value=P.name||"";$("photo").onload=function(){camOK=false;var e=calibrate();go(e?"floor":(P.items.length?"design":"floor"))};$("photo").src=P.photo}}
 loadModels();go("photo");
-window.__sv={select:function(id){sel=id;selUI();refresh()},startStory:startStory,story:function(){return story},setT:function(sec){if(story)story.t0=performance.now()-sec*1000},mode3:function(){return mode3},orb:orb,setMode3:setMode3,draw:function(){draw()},models:function(){return [Object.keys(models),!!divModel]},P:function(){return P},cam:cam,flags:function(){return flags},go:go,camOK:function(){return camOK}};
+window.__sv={usdz:usdz,select:function(id){sel=id;selUI();refresh()},startStory:startStory,story:function(){return story},setT:function(sec){if(story)story.t0=performance.now()-sec*1000},mode3:function(){return mode3},orb:orb,setMode3:setMode3,draw:function(){draw()},models:function(){return [Object.keys(models),!!divModel]},P:function(){return P},cam:cam,flags:function(){return flags},go:go,camOK:function(){return camOK}};
 })();
 </script>
 <script>
