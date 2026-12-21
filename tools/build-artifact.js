@@ -1,9 +1,10 @@
-// Bundle app/index.html + vendor libraries into ONE html file (for a Claude artifact or any single-file host).
+// Bundle app/index.html + css/, js/ and vendor libraries into ONE html file (for a Claude artifact or any single-file host).
 // Usage: node tools/build-artifact.js [out.html]   (default dist/bloqx-shop-view.html)
 const fs = require("fs"), path = require("path");
 const APP = path.join(__dirname, "..", "app"), out = process.argv[2] || path.join(__dirname, "..", "dist", "bloqx-shop-view.html");
 let h = fs.readFileSync(path.join(APP, "index.html"), "utf8");
-h = h.replace(/<script src="(vendor\/[^"]+)"><\/script>/g, (m, f) => "<script>" + fs.readFileSync(path.join(APP, f), "utf8").replace(/<\/script/gi, "<\\/script") + "</script>");
+h = h.replace(/<link rel="stylesheet" href="(css\/[^"]+)">/g, (m, f) => "<style>\n" + fs.readFileSync(path.join(APP, f), "utf8").replace(/<\/style/gi, "<\\/style") + "</style>");
+h = h.replace(/<script src="((?:vendor|js)\/[^"]+)"><\/script>/g, (m, f) => "<script>" + fs.readFileSync(path.join(APP, f), "utf8").replace(/<\/script/gi, "<\\/script") + "</script>");
 h = h.replace(/<link rel="(manifest|apple-touch-icon|icon)"[^>]*>\n?/g, "");
 h = h.replace(/if\("serviceWorker" in navigator[^\n]*\n?/, "");
 h = h.replace(/<button id="wAR"[^>]*>[^<]*<\/button>/, ""); // AR page is a separate file

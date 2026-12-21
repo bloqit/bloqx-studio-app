@@ -1,7 +1,7 @@
 # Tech notes
 
 ## Shape
-One file, `app/index.html`, about 500 lines. No build step. Globals from CDN: `THREE` (0.147.0), `THREE.GLTFLoader`.
+Page `app/index.html`, styles `app/css/app.css`, code in `app/js/` (see README.md for the file map). No build step. Globals from CDN: `THREE` (0.147.0), `THREE.GLTFLoader`.
 State is one object `P`, saved to localStorage under `bloqx-shop-view-v1`.
 
 ## State

@@ -1,7 +1,7 @@
 // UX fixes: no invented price, guided floor step, validation, result order, no sign-in gate, touch size, shelf list.
 const { chromium, devices } = require("playwright"); const fs = require("fs"); const http = require("http"); const path = require("path");
 const APP = path.join(__dirname, "..", "app");
-const srv = http.createServer((q, r) => { const f = path.join(APP, decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, f.endsWith(".js") ? { "Content-Type": "text/javascript" } : f.endsWith(".html") ? { "Content-Type": "text/html" } : {}); r.end(d); } }); });
+const srv = http.createServer((q, r) => { const f = path.join(APP, decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, f.endsWith(".js") ? { "Content-Type": "text/javascript" } : f.endsWith(".html") ? { "Content-Type": "text/html" } : f.endsWith(".css") ? { "Content-Type": "text/css" } : {}); r.end(d); } }); });
 const need = (ok, what) => { if (!ok) throw new Error(what); };
 (async () => {
   await new Promise(ok => srv.listen(8795, ok));

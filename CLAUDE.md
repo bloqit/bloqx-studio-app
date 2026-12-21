@@ -13,7 +13,7 @@ A client-facing app. A shop owner takes a photo of their shop, marks the floor, 
 - Gilad is a product leader, not a developer. Explain steps plainly. Do the Git work for him.
 
 ## Where things are
-- `app/index.html` — the whole app today. One file: HTML, CSS, JS. Libraries in `app/vendor/` (three.js 0.147.0, GLTFLoader, RoomEnvironment, jsPDF 2.5.1).
+- `app/index.html` — the page (HTML). Styles in `app/css/app.css`. Code in `app/js/1-core.js` … `9-flow.js` (classic scripts, shared names, load in number order) and `app/js/hero.js`. Map in README.md. Libraries in `app/vendor/` (three.js 0.147.0, GLTFLoader, RoomEnvironment, jsPDF 2.5.1).
 - `app/models/` — the five .glb models go here. See its README. Missing models fall back to drawn shelves.
 - `assets/bloqx-icon.png` — the Bloq.X icon Gilad supplied. Use it as is. Never redraw a Bloq.it or Bloq.X logo.
 - `docs/PRODUCT.md` — vision, flow, what is real and what is demo.
