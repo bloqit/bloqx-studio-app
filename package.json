@@ -16,6 +16,6 @@
     "test:qa": "node tests/qa/run.js"
   },
   "devDependencies": {
-    "playwright": "^1.48.0"
+    "playwright": "^1.66.1"
   }
 }
